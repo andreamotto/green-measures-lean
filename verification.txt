@@ -1,0 +1,426 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+48de8bb1690532249afbe03a0cec52f6de7554a46f9d552a27a84463e66cb08e  Green.lean
+dd06044634d188969e33b5fc199635ac0e14abbe901c9051af0c1a437221ced5  Audit.lean
+e3cf40c334693ace58660459590d4eab3d55253c260d15b9ccb4b2710fdb718d  Replay.lean
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+967e0ba30c1103d81a819f5b64d3e40511fd05424f8a83d1bc1b6633af6581f7  lakefile.toml
+09d1194b39c9b9c4c48b16753cb57800c27a77c347e552b0901ce7f8b3526bdd  verify.sh
+$ lean -o Green.olean Green.lean
+Compilation passed.
+$ lean --run Replay.lean
+Excluded by Lean replay _private.Green.0.Green.steps.match_1.splitter._rarg._cstage2
+Excluded by Lean replay _private.Green.0.Green.steps.match_1.splitter._cstage1
+Excluded by Lean replay Green.steps.match_1._cstage1
+Excluded by Lean replay Green.parts._unsafe_rec
+Excluded by Lean replay Green.steps._unsafe_rec
+Excluded by Lean replay _private.Green.0.Green.steps.match_1.splitter._cstage2
+Excluded by Lean replay Manuscript.positions._unsafe_rec
+Axioms used across all replayed declarations #[propext, Quot.sound, Classical.choice]
+Kernel replay passed for Green.olean (462 declarations including 343 theorem entries, counting generated auxiliaries). Excluded 7 compiler entries.
+$ lean Audit.lean
+def Green.steps.{u_1} : {E : Type u_1} →
+  [inst : MeasurableSpace E] → [inst_1 : AddCommMonoid E] → MeasureTheory.Measure E → ℕ → MeasureTheory.Measure E :=
+fun {E} [MeasurableSpace E] [AddCommMonoid E] J x =>
+  Nat.brecOn x fun x f =>
+    (match (motive := (x : ℕ) → Nat.below x → MeasureTheory.Measure E) x with
+      | 0 => fun x => MeasureTheory.Measure.dirac 0
+      | n.succ => fun x => J.conv x.1)
+      f
+def Green.visits.{u_1} : {E : Type u_1} →
+  [inst : MeasurableSpace E] → [inst_1 : AddCommMonoid E] → MeasureTheory.Measure E → MeasureTheory.Measure E :=
+fun {E} [MeasurableSpace E] [AddCommMonoid E] J => MeasureTheory.Measure.sum (Green.steps J)
+def Green.Dom.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst : MeasurableSpace E] → MeasureTheory.Measure E → MeasureTheory.Measure E → Prop :=
+fun {E} [NormedAddCommGroup E] [MeasurableSpace E] H G =>
+  ∀ (s : Set E), MeasurableSet s → Bornology.IsBounded s → G s ≤ H s
+def Green.Isotropic.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst : InnerProductSpace ℝ E] → [inst : MeasurableSpace E] → MeasureTheory.Measure E → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] J =>
+  ∀ (e : E ≃ₗᵢ[ℝ] E), MeasureTheory.Measure.map (⇑e) J = J
+def Green.radiusPower.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → ℝ → E → ENNReal :=
+fun {E} [NormedAddCommGroup E] p x => ENNReal.ofReal (‖x‖ ^ p)
+def Green.moment.{u_1} : {E : Type u_1} →
+  [inst : MeasurableSpace E] → [inst_1 : NormedAddCommGroup E] → ℝ → MeasureTheory.Measure E → ENNReal :=
+fun {E} [MeasurableSpace E] [NormedAddCommGroup E] p J => ∫⁻ (x : E), Green.radiusPower p x ∂J
+def Green.law.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : MeasurableSpace E] →
+        [inst_3 : BorelSpace E] → [inst_4 : FiniteDimensional ℝ E] → (E → ℝ) → MeasureTheory.Measure E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] f =>
+  MeasureTheory.volume.withDensity fun x => ENNReal.ofReal (f x)
+def Green.Admissible.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : MeasurableSpace E] →
+        [inst_3 : BorelSpace E] → [inst : FiniteDimensional ℝ E] → ℝ → MeasureTheory.Measure E → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] p J =>
+  MeasureTheory.IsProbabilityMeasure J ∧
+    J.AbsolutelyContinuous MeasureTheory.volume ∧
+      Green.Isotropic J ∧ Green.moment p J ≠ ⊤ ∧ MeasureTheory.IsLocallyFiniteMeasure (Green.visits J)
+def Green.Increased.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [inst_2 : MeasurableSpace E] →
+        [inst_3 : BorelSpace E] →
+          [inst : FiniteDimensional ℝ E] → ℝ → MeasureTheory.Measure E → MeasureTheory.Measure E → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] p J
+    K =>
+  Green.Admissible p K ∧
+    K ≠ J ∧
+      ∃ f,
+        ContDiff ℝ (↑⊤) f ∧
+          MeasureTheory.Integrable f MeasureTheory.volume ∧
+            (∀ (x : E), 0 < f x) ∧ Green.visits K = Green.visits J + Green.law f
+def Green.MoreVisits.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst : MeasurableSpace E] → MeasureTheory.Measure E → MeasureTheory.Measure E → Prop :=
+fun {E} [NormedAddCommGroup E] [MeasurableSpace E] μ ν =>
+  ∃ a b, 0 ≤ a ∧ a < b ∧ ν (Green.annulus E a b) < μ (Green.annulus E a b)
+def Green.annulus.{u_2} : (E : Type u_2) → [inst : NormedAddCommGroup E] → ℝ → ℝ → Set E :=
+fun E [NormedAddCommGroup E] a b => {x | a < ‖x‖ ∧ ‖x‖ ≤ b}
+def Green.Profile.{u_1} : {E : Type u_1} →
+  [inst : MeasurableSpace E] →
+    [inst_1 : NormedAddCommGroup E] → MeasureTheory.Measure E → MeasureTheory.Measure E → (ℝ → ℝ) → Prop :=
+fun {E} [MeasurableSpace E] [NormedAddCommGroup E] m H g =>
+  ∀ (S : Set E), MeasurableSet S → H S = (MeasureTheory.Measure.dirac 0) S + ∫⁻ (x : E) in S, ENNReal.ofReal (g ‖x‖) ∂m
+def Green.newton.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → ℝ → E → ENNReal :=
+fun {E} [NormedAddCommGroup E] d x => if x = 0 then ⊤ else ENNReal.ofReal (‖x‖ ^ (2 - d))
+def Green.defect.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst : MeasurableSpace E] → ℝ → MeasureTheory.Measure E → E → ENNReal :=
+fun {E} [NormedAddCommGroup E] [MeasurableSpace E] d J y => ∫⁻ (x : E), Green.gap d x y ∂J
+def Green.gap.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → ℝ → E → E → ENNReal :=
+fun {E} [NormedAddCommGroup E] d x y => Green.newton d y - Green.newton d x
+def Green.student.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → ℝ → ℝ → ℝ → E → ℝ :=
+fun {E} [NormedAddCommGroup E] d a c x => c * (1 + ‖x‖ ^ 2) ^ ((-d - a) / 2)
+def Green.RapidEnvelope.{u_1} : {E : Type u_1} → [inst : NormedAddCommGroup E] → (E → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] f => ∀ (n : ℕ), ∃ M, 0 < M ∧ ∀ (x : E), f x * (1 + ‖x‖ ^ 2) ^ n ≤ M
+def Green.deficit.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst : InnerProductSpace ℝ E] → [inst : MeasurableSpace E] → MeasureTheory.Measure E → E → ℝ :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] J w => 1 - Green.probe J w
+def Green.probe.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst : InnerProductSpace ℝ E] → [inst : MeasurableSpace E] → MeasureTheory.Measure E → E → ℝ :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] J w => ∫ (x : E), Real.cos (inner w x) ∂J
+Green.sharp_threshold.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] {p : ℝ} [Nontrivial E] (hp : 0 < p) (hpd : p < ↑(Module.finrank ℝ E))
+  (h2 : p < 2) :
+  4 ≤ ↑(Module.finrank ℝ E) + p ↔
+    ∀ (J K : MeasureTheory.Measure E),
+      MeasureTheory.IsProbabilityMeasure J →
+        MeasureTheory.IsProbabilityMeasure K →
+          J.AbsolutelyContinuous MeasureTheory.volume →
+            K.AbsolutelyContinuous MeasureTheory.volume →
+              Green.Isotropic J →
+                Green.Isotropic K →
+                  J ≠ K →
+                    Green.moment p J ≠ ⊤ →
+                      Green.moment p K ≠ ⊤ →
+                        MeasureTheory.IsLocallyFiniteMeasure (Green.visits J) ∧
+                          MeasureTheory.IsLocallyFiniteMeasure (Green.visits K) ∧
+                            (Green.Dom (Green.visits J) (Green.visits K) → Green.moment p J < Green.moment p K)
+Green.green_domination.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] [Nontrivial E] {J K : MeasureTheory.Measure E}
+  [MeasureTheory.IsProbabilityMeasure J] [MeasureTheory.IsProbabilityMeasure K] {p : ℝ} (hp : 0 < p) (lt : p < 2)
+  (threshold : 4 ≤ ↑(Module.finrank ℝ E) + p) (hj : J.AbsolutelyContinuous MeasureTheory.volume)
+  (hk : K.AbsolutelyContinuous MeasureTheory.volume) (ij : Green.Isotropic J) (ik : Green.Isotropic K) (ne : J ≠ K)
+  (fin : Green.moment p J ≠ ⊤) :
+  MeasureTheory.IsLocallyFiniteMeasure (Green.visits J) ∧
+    MeasureTheory.IsLocallyFiniteMeasure (Green.visits K) ∧
+      (Green.Dom (Green.visits J) (Green.visits K) → Green.moment p J < Green.moment p K)
+Green.subcritical.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+  [FiniteDimensional ℝ E] {p : ℝ} [Nontrivial E] (hp : 0 < p) (hpd : p < ↑(Module.finrank ℝ E))
+  (hs : ↑(Module.finrank ℝ E) + p < 4) :
+  ∃ J K L,
+    Green.Admissible p J ∧
+      Green.Increased p J K ∧
+        Green.Increased p J L ∧ Green.moment p K = Green.moment p J ∧ Green.moment p J < Green.moment p L
+Green.newton_shell.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] [Nontrivial E] {d : ℝ} (dim : ↑(Module.finrank ℝ E) = d) (hd : 2 < d) :
+  Green.NewtonShell E d
+Green.green_potential.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] {J : MeasureTheory.Measure E} [MeasureTheory.IsProbabilityMeasure J]
+  [Nontrivial E] (hd : 2 < ↑(Module.finrank ℝ E)) (ac : J.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) :
+  let d := ↑(Module.finrank ℝ E);
+  (∀ (x : E), Green.pot (Green.visits J) (Green.defect d J) x = Green.newton d x) ∧
+    ∀ (r : ℝ), ∃ B < ⊤, ∀ (z : E), (Green.visits J) (Metric.ball z r) ≤ B
+Green.segment_le.{u_1} {E : Type u_1} [MeasurableSpace E] {θ : ℝ} (P Q : MeasureTheory.Measure E)
+  (ht : θ ∈ Set.Icc 0 1) : ENNReal.ofReal (1 - θ) • P + ENNReal.ofReal θ • Q ≤ P + Q
+Green.uniform_perturbation.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] {d a c : ℝ} [Nontrivial E] (dim : ↑(Module.finrank ℝ E) = d) (ha : 0 < a)
+  (hc : 0 < c) [MeasureTheory.IsProbabilityMeasure (Green.law (Green.student d a c))]
+  (loc :
+    MeasureTheory.LocallyIntegrable (fun w => (Green.deficit (Green.law (Green.student d a c)) w)⁻¹)
+      MeasureTheory.volume)
+  {f g : E → ℝ} (rf : Green.RapidEnvelope f) (rg : Green.RapidEnvelope g) :
+  let J := Green.law (Green.student d a c);
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+        ∀ (η : MeasureTheory.Measure E),
+          MeasureTheory.IsProbabilityMeasure η →
+            Green.Isotropic η →
+              η ≤ Green.law f + Green.law g →
+                ∃ K,
+                  MeasureTheory.IsProbabilityMeasure K ∧
+                    K.AbsolutelyContinuous MeasureTheory.volume ∧
+                      Green.Isotropic K ∧
+                        MeasureTheory.IsLocallyFiniteMeasure (Green.visits K) ∧
+                          Green.visits K = Green.visits J + ENNReal.ofReal t • η ∧
+                            (∀ (w : E),
+                                0 < 1 + t * Green.deficit J w * Green.probe η w ∧
+                                  Green.deficit K w =
+                                    Green.deficit J w / (1 + t * Green.deficit J w * Green.probe η w)) ∧
+                              ∀ᵐ (x : E),
+                                |(K.rnDeriv MeasureTheory.volume x).toReal - Green.student d a c x| ≤
+                                  C * t * Green.student d a c x
+Green.opposite_shells.{u_1} {E : Type u_1} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] {J K : MeasureTheory.Measure E}
+  [MeasureTheory.IsProbabilityMeasure J] [MeasureTheory.IsProbabilityMeasure K] (hd : 3 ≤ ↑(Module.finrank ℝ E))
+  (hj : J.AbsolutelyContinuous MeasureTheory.volume) (hk : K.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) (ik : Green.Isotropic K) (ne : J ≠ K) (fin : Green.moment 1 J ≠ ⊤)
+  (eq : Green.moment 1 J = Green.moment 1 K) :
+  Green.MoreVisits (Green.visits J) (Green.visits K) ∧ Green.MoreVisits (Green.visits K) (Green.visits J)
+Green.mean_force_crossing.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] [Nontrivial E] {J K : MeasureTheory.Measure E}
+  [MeasureTheory.IsProbabilityMeasure J] [MeasureTheory.IsProbabilityMeasure K] (hd : 3 ≤ ↑(Module.finrank ℝ E))
+  (hj : J.AbsolutelyContinuous MeasureTheory.volume) (hk : K.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) (ik : Green.Isotropic K) (ne : J ≠ K) (fin : Green.moment 1 J ≠ ⊤)
+  (eq : Green.moment 1 J = Green.moment 1 K) {f g : ℝ → ℝ} (hf : Green.Profile MeasureTheory.volume (Green.visits J) f)
+  (hg : Green.Profile MeasureTheory.volume (Green.visits K) g) (df : ∀ x > 0, DifferentiableAt ℝ f x)
+  (dg : ∀ x > 0, DifferentiableAt ℝ g x) (dc : ContinuousOn (deriv (f - g)) (Set.Ioi 0))
+  (lim : Filter.Tendsto (f - g) Filter.atTop (nhds 0)) :
+  (∃ x > 0, -deriv g x < -deriv f x) ∧ (∃ x > 0, -deriv f x < -deriv g x) ∧ ∃ x > 0, -deriv f x = -deriv g x
+Green.second_moment_domination.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] [Nontrivial E] {J K : MeasureTheory.Measure E}
+  [MeasureTheory.IsProbabilityMeasure J] [MeasureTheory.IsProbabilityMeasure K] (hd : 3 ≤ ↑(Module.finrank ℝ E))
+  (hj : J.AbsolutelyContinuous MeasureTheory.volume) (hk : K.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) (ik : Green.Isotropic K) (fin : Green.moment 2 J ≠ ⊤) (fin' : Green.moment 2 K ≠ ⊤)
+  (dom : Green.Dom (Green.visits J) (Green.visits K)) : Green.moment 2 J ≤ Green.moment 2 K
+Green.endpoint_equality.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] [Nontrivial E] (hd : 3 ≤ ↑(Module.finrank ℝ E)) :
+  ∃ J K, Green.Admissible 2 J ∧ Green.Increased 2 J K ∧ Green.moment 2 K = Green.moment 2 J
+Green.subcritical_tilts.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [FiniteDimensional ℝ E] {p : ℝ} [Nontrivial E] (hp : 0 < p) (hpd : p < ↑(Module.finrank ℝ E))
+  (hs : ↑(Module.finrank ℝ E) + p < 4) :
+  ∃ J K L,
+    Green.Admissible p J ∧
+      Green.Increased p J K ∧
+        Green.Increased p J L ∧
+          Green.moment p K = Green.moment p J ∧
+            Green.moment p J < Green.moment p L ∧
+              ∃ R t θ ψ,
+                0 < R ∧
+                  0 < t ∧
+                    θ ∈ Set.Ioo 0 1 ∧
+                      ψ ∈ Set.Ioo 0 1 ∧
+                        Green.visits K = Green.visits J + Green.law (Green.bump (↑(Module.finrank ℝ E)) R t θ) ∧
+                          Green.visits L = Green.visits J + Green.law (Green.bump (↑(Module.finrank ℝ E)) R t ψ)
+def Green.area.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst : NormedSpace ℝ E] → [inst : MeasurableSpace E] → MeasureTheory.Measure E → ℝ :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] m =>
+  ↑(Module.finrank ℝ E) * m.real (Metric.ball 0 1)
+def Green.pot.{u_1} : {E : Type u_1} →
+  [inst : MeasurableSpace E] → [inst_1 : AddCommGroup E] → MeasureTheory.Measure E → (E → ENNReal) → E → ENNReal :=
+fun {E} [MeasurableSpace E] [AddCommGroup E] m a x => ∫⁻ (y : E), a (y + x) ∂m
+@[reducible] def Manuscript.Space : ℕ → Type :=
+fun d => EuclideanSpace ℝ (Fin d)
+def Manuscript.positions : {d : ℕ} →
+  MeasureTheory.Measure (Manuscript.Space d) → ℕ → MeasureTheory.Measure (Manuscript.Space d) :=
+fun {d} J x =>
+  Nat.brecOn x fun x f =>
+    (match (motive := (x : ℕ) → Nat.below x → MeasureTheory.Measure (Manuscript.Space d)) x with
+      | 0 => fun x => MeasureTheory.Measure.dirac 0
+      | n.succ => fun x => MeasureTheory.Measure.conv x.1 J)
+      f
+def Manuscript.H : {d : ℕ} → MeasureTheory.Measure (Manuscript.Space d) → MeasureTheory.Measure (Manuscript.Space d) :=
+fun {d} J => MeasureTheory.Measure.sum (Manuscript.positions J)
+def Manuscript.M : {d : ℕ} → ℝ → MeasureTheory.Measure (Manuscript.Space d) → ℝ :=
+fun {d} p J => ∫ (x : Manuscript.Space d), ‖x‖ ^ p ∂J
+structure Manuscript.StepLaw {d : ℕ} (p : ℝ) (J : MeasureTheory.Measure (Manuscript.Space d)) : Prop
+number of parameters: 3
+fields:
+  Manuscript.StepLaw.prob : MeasureTheory.IsProbabilityMeasure J
+  Manuscript.StepLaw.density : J.AbsolutelyContinuous MeasureTheory.volume
+  Manuscript.StepLaw.symmetry : ∀ (U : Manuscript.Space d ≃ₗᵢ[ℝ] Manuscript.Space d),
+      MeasureTheory.Measure.map (⇑U) J = J
+  Manuscript.StepLaw.finite : MeasureTheory.Integrable (fun x => ‖x‖ ^ p) J
+constructor:
+  Manuscript.StepLaw.mk {d : ℕ} {p : ℝ} {J : MeasureTheory.Measure (Manuscript.Space d)}
+    (prob : MeasureTheory.IsProbabilityMeasure J) (density : J.AbsolutelyContinuous MeasureTheory.volume)
+    (symmetry : ∀ (U : Manuscript.Space d ≃ₗᵢ[ℝ] Manuscript.Space d), MeasureTheory.Measure.map (⇑U) J = J)
+    (finite : MeasureTheory.Integrable (fun x => ‖x‖ ^ p) J) : Manuscript.StepLaw p J
+def Manuscript.Orders : {d : ℕ} →
+  MeasureTheory.Measure (Manuscript.Space d) → MeasureTheory.Measure (Manuscript.Space d) → Prop :=
+fun {d} J K =>
+  ∀ (S : Set (Manuscript.Space d)), MeasurableSet S → Bornology.IsBounded S → (Manuscript.H K) S ≤ (Manuscript.H J) S
+def Manuscript.increment : {d : ℕ} → ℝ → ℝ → ℝ → Manuscript.Space d → ℝ :=
+fun {d} R t θ x =>
+  t * (Real.exp (-‖x‖ ^ 2 / (2 * R ^ 2)) / (2 * Real.pi * R ^ 2) ^ (↑d / 2)) * (1 - θ + θ * ‖x‖ ^ 2 / (↑d * R ^ 2))
+def Manuscript.Gains : {d : ℕ} →
+  ℝ →
+    MeasureTheory.Measure (Manuscript.Space d) →
+      MeasureTheory.Measure (Manuscript.Space d) → (Manuscript.Space d → ℝ) → Prop :=
+fun {d} p J K f =>
+  Manuscript.StepLaw p J ∧
+    MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H J) ∧
+      J ≠ K ∧
+        Manuscript.Orders J K ∧
+          ContDiff ℝ (↑⊤) f ∧
+            MeasureTheory.Integrable f MeasureTheory.volume ∧
+              (∀ (x : Manuscript.Space d), 0 < f x) ∧
+                Manuscript.H J = Manuscript.H K + MeasureTheory.volume.withDensity fun x => ENNReal.ofReal (f x)
+def Manuscript.cNewton : ℕ → ENNReal :=
+fun d => ENNReal.ofReal (1 / ((↑d - 2) * Green.area MeasureTheory.volume))
+structure Manuscript.Endpoint {d : ℕ} (f : Manuscript.Space d → ℝ) : Prop
+number of parameters: 2
+fields:
+  Manuscript.Endpoint.nonneg : ∀ (x : Manuscript.Space d), 0 ≤ f x
+  Manuscript.Endpoint.measurable : Measurable f
+  Manuscript.Endpoint.radial : ∀ (x y : Manuscript.Space d), ‖x‖ = ‖y‖ → f x = f y
+  Manuscript.Endpoint.prob : MeasureTheory.IsProbabilityMeasure (Green.law f)
+  Manuscript.Endpoint.decay : ∀ (n : ℕ), ∃ M, 0 < M ∧ ∀ (x : Manuscript.Space d), f x * (1 + ‖x‖ ^ 2) ^ n ≤ M
+constructor:
+  Manuscript.Endpoint.mk {d : ℕ} {f : Manuscript.Space d → ℝ} (nonneg : ∀ (x : Manuscript.Space d), 0 ≤ f x)
+    (measurable : Measurable f) (radial : ∀ (x y : Manuscript.Space d), ‖x‖ = ‖y‖ → f x = f y)
+    (prob : MeasureTheory.IsProbabilityMeasure (Green.law f))
+    (decay : ∀ (n : ℕ), ∃ M, 0 < M ∧ ∀ (x : Manuscript.Space d), f x * (1 + ‖x‖ ^ 2) ^ n ≤ M) : Manuscript.Endpoint f
+def Manuscript.mixture : {d : ℕ} →
+  (Manuscript.Space d → ℝ) → (Manuscript.Space d → ℝ) → ℝ → MeasureTheory.Measure (Manuscript.Space d) :=
+fun {d} f g s => ENNReal.ofReal (1 - s) • Green.law f + ENNReal.ofReal s • Green.law g
+def Manuscript.MoreOnShell : {d : ℕ} →
+  MeasureTheory.Measure (Manuscript.Space d) → MeasureTheory.Measure (Manuscript.Space d) → Prop :=
+fun {d} J K =>
+  ∃ a b, 0 ≤ a ∧ a < b ∧ (Manuscript.H K) {x | a < ‖x‖ ∧ ‖x‖ ≤ b} < (Manuscript.H J) {x | a < ‖x‖ ∧ ‖x‖ ≤ b}
+structure Manuscript.VisitDensity {d : ℕ} (J : MeasureTheory.Measure (Manuscript.Space d)) (g : ℝ → ℝ) : Prop
+number of parameters: 3
+fields:
+  Manuscript.VisitDensity.nonnegative : ∀ r > 0, 0 ≤ g r
+  Manuscript.VisitDensity.smooth : ContDiffOn ℝ 1 g (Set.Ioi 0)
+  Manuscript.VisitDensity.mass : ∀ (S : Set (Manuscript.Space d)),
+      MeasurableSet S →
+        (Manuscript.H J) S =
+          (MeasureTheory.Measure.dirac 0) S + ∫⁻ (x : Manuscript.Space d) in S, ENNReal.ofReal (g ‖x‖)
+constructor:
+  Manuscript.VisitDensity.mk {d : ℕ} {J : MeasureTheory.Measure (Manuscript.Space d)} {g : ℝ → ℝ}
+    (nonnegative : ∀ r > 0, 0 ≤ g r) (smooth : ContDiffOn ℝ 1 g (Set.Ioi 0))
+    (mass :
+      ∀ (S : Set (Manuscript.Space d)),
+        MeasurableSet S →
+          (Manuscript.H J) S =
+            (MeasureTheory.Measure.dirac 0) S + ∫⁻ (x : Manuscript.Space d) in S, ENNReal.ofReal (g ‖x‖)) :
+    Manuscript.VisitDensity J g
+Manuscript.same_H {d : ℕ} {J : MeasureTheory.Measure (Manuscript.Space d)} (pr : MeasureTheory.IsProbabilityMeasure J) :
+  Manuscript.H J = Green.visits J
+Manuscript.finite_iff {d : ℕ} {p : ℝ} {J : MeasureTheory.Measure (Manuscript.Space d)} :
+  MeasureTheory.Integrable (fun x => ‖x‖ ^ p) J ↔ Green.moment p J ≠ ⊤
+Manuscript.same_M {d : ℕ} {p : ℝ} {J : MeasureTheory.Measure (Manuscript.Space d)} (j : Manuscript.StepLaw p J) :
+  Manuscript.M p J = (Green.moment p J).toReal
+Manuscript.order_iff {d : ℕ} {J K : MeasureTheory.Measure (Manuscript.Space d)}
+  (j : MeasureTheory.IsProbabilityMeasure J) (k : MeasureTheory.IsProbabilityMeasure K) :
+  Manuscript.Orders J K ↔ Green.Dom (Green.visits J) (Green.visits K)
+Manuscript.same_increment {d : ℕ} (R t θ : ℝ) : Manuscript.increment R t θ = Green.bump (↑d) R t θ
+Manuscript.theorem_1_i {d : ℕ} {p : ℝ} {J K : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hp : 0 < p)
+  (hp' : p < min (↑d) 2) (hd : 4 ≤ ↑d + p) (j : Manuscript.StepLaw p J) (k : Manuscript.StepLaw p K) (ne : J ≠ K) :
+  MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H J) ∧
+    MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H K) ∧
+      (Manuscript.Orders J K → Manuscript.M p J < Manuscript.M p K)
+Manuscript.theorem_1_ii {d : ℕ} {p : ℝ} [NeZero d] (hp : 0 < p) (_hp' : p < min (↑d) 2) (hd : ↑d + p < 4) :
+  ∃ J₁ J₂ J₃ R t θ ψ,
+    0 < R ∧
+      0 < t ∧
+        θ ∈ Set.Ioo 0 1 ∧
+          ψ ∈ Set.Ioo 0 1 ∧
+            Manuscript.StepLaw p J₂ ∧
+              MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H J₂) ∧
+                Manuscript.Gains p J₁ J₂ (Manuscript.increment R t θ) ∧
+                  Manuscript.M p J₁ = Manuscript.M p J₂ ∧
+                    Manuscript.Gains p J₃ J₂ (Manuscript.increment R t ψ) ∧ Manuscript.M p J₃ > Manuscript.M p J₂
+Manuscript.normalization_positive {d : ℕ} [NeZero d] (hd : 3 ≤ d) : 0 < Manuscript.cNewton d
+Manuscript.shell_defect {d : ℕ} {J : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hd : 3 ≤ d)
+  (prob : MeasureTheory.IsProbabilityMeasure J) (ac : J.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) (x : Manuscript.Space d) (hx : x ≠ 0) :
+  Green.defect (↑d) J x = ENNReal.ofReal (‖x‖ ^ (2 - ↑d)) - ∫⁻ (y : Manuscript.Space d), Green.newton (↑d) (x - y) ∂J
+Manuscript.lemma_2 {d : ℕ} {J : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hd : 3 ≤ d)
+  (prob : MeasureTheory.IsProbabilityMeasure J) (ac : J.AbsolutelyContinuous MeasureTheory.volume)
+  (ij : Green.Isotropic J) :
+  (∀ (x : Manuscript.Space d),
+      x ≠ 0 →
+        ∫⁻ (y : Manuscript.Space d), Manuscript.cNewton d * Green.defect (↑d) J (x - y) ∂Manuscript.H J =
+          Manuscript.cNewton d * ENNReal.ofReal (‖x‖ ^ (2 - ↑d))) ∧
+    ∀ (r : ℝ), 0 < r → ∃ B < ⊤, ∀ (z : Manuscript.Space d), (Manuscript.H J) (Metric.ball z r) ≤ B
+Manuscript.mixture_density {d : ℕ} {f g : Manuscript.Space d → ℝ} (hf : Manuscript.Endpoint f)
+  (hg : Manuscript.Endpoint g) {s : ℝ} (hs : s ∈ Set.Icc 0 1) :
+  Manuscript.mixture f g s = Green.law fun x => (1 - s) * f x + s * g x
+Manuscript.lemma_3 {d : ℕ} [NeZero d] {a c : ℝ} (ha : 0 < a) (hc : 0 < c)
+  [MeasureTheory.IsProbabilityMeasure (Green.law (Green.student (↑d) a c))]
+  (loc :
+    MeasureTheory.LocallyIntegrable (fun w => (Green.deficit (Green.law (Green.student (↑d) a c)) w)⁻¹)
+      MeasureTheory.volume)
+  {f g : Manuscript.Space d → ℝ} (hf : Manuscript.Endpoint f) (hg : Manuscript.Endpoint g) :
+  let B := Green.law (Green.student (↑d) a c);
+  ∃ C ε,
+    0 < C ∧
+      0 < ε ∧
+        ∀ t ∈ Set.Ioo 0 ε,
+          ∀ s ∈ Set.Icc 0 1,
+            let η := Manuscript.mixture f g s;
+            ∃ A,
+              MeasureTheory.IsProbabilityMeasure A ∧
+                A.AbsolutelyContinuous MeasureTheory.volume ∧
+                  Green.Isotropic A ∧
+                    MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H A) ∧
+                      Manuscript.H A = Manuscript.H B + ENNReal.ofReal t • η ∧
+                        (∀ (w : Manuscript.Space d),
+                            0 < 1 + t * Green.deficit B w * Green.probe η w ∧
+                              Green.deficit A w = Green.deficit B w / (1 + t * Green.deficit B w * Green.probe η w)) ∧
+                          ∀ᵐ (x : Manuscript.Space d),
+                            |(A.rnDeriv MeasureTheory.volume x).toReal - Green.student (↑d) a c x| ≤
+                              C * t * Green.student (↑d) a c x
+Manuscript.corollary_4_shells {d : ℕ} {J K : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hd : 3 ≤ d)
+  (j : Manuscript.StepLaw 1 J) (k : Manuscript.StepLaw 1 K) (ne : J ≠ K) (eq : Manuscript.M 1 J = Manuscript.M 1 K) :
+  Manuscript.MoreOnShell J K ∧ Manuscript.MoreOnShell K J
+Manuscript.corollary_4_derivatives {d : ℕ} {J K : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hd : 3 ≤ d)
+  (j : Manuscript.StepLaw 1 J) (k : Manuscript.StepLaw 1 K) (ne : J ≠ K) (eq : Manuscript.M 1 J = Manuscript.M 1 K)
+  {f g : ℝ → ℝ} (hf : Manuscript.VisitDensity J f) (hg : Manuscript.VisitDensity K g)
+  (lim : Filter.Tendsto (f - g) Filter.atTop (nhds 0)) :
+  (∃ r > 0, -deriv f r > -deriv g r) ∧ (∃ r > 0, -deriv f r < -deriv g r) ∧ ∃ r > 0, -deriv f r = -deriv g r
+Manuscript.proposition_5 {d : ℕ} {J K : MeasureTheory.Measure (Manuscript.Space d)} [NeZero d] (hd : 3 ≤ d)
+  (j : Manuscript.StepLaw 2 J) (k : Manuscript.StepLaw 2 K) (dom : Manuscript.Orders J K) :
+  Manuscript.M 2 J ≤ Manuscript.M 2 K
+Manuscript.proposition_5_equality {d : ℕ} [NeZero d] (hd : 3 ≤ d) :
+  ∃ J₁ J₂ f,
+    Manuscript.StepLaw 2 J₂ ∧
+      MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H J₂) ∧
+        Manuscript.Gains 2 J₁ J₂ f ∧ Manuscript.M 2 J₁ = Manuscript.M 2 J₂
+Manuscript.threshold {d : ℕ} {p : ℝ} [NeZero d] (hp : 0 < p) (hp' : p < min (↑d) 2) :
+  4 ≤ ↑d + p ↔
+    ∀ (J K : MeasureTheory.Measure (Manuscript.Space d)),
+      Manuscript.StepLaw p J →
+        Manuscript.StepLaw p K →
+          J ≠ K →
+            MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H J) →
+              MeasureTheory.IsLocallyFiniteMeasure (Manuscript.H K) →
+                Manuscript.Orders J K → Manuscript.M p J < Manuscript.M p K
+'Green.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.green_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.uniform_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.opposite_shells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.mean_force_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.second_moment_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Green.endpoint_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.theorem_1_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.theorem_1_ii' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.lemma_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.lemma_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.corollary_4_shells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.corollary_4_derivatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.proposition_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.proposition_5_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manuscript.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compilation, kernel replay, and statement audit completed successfully.
